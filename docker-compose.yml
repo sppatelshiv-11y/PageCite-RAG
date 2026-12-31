@@ -1,0 +1,89 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:1.0.20
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma_data:/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      args:
+        PRELOAD_MODELS: ${PRELOAD_MODELS:-1}
+    init: true
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://rag:rag_dev_password@postgres:5432/rag}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_SECRET_FILE: /var/lib/pdfqa/jwt_secret
+      JWT_ISSUER: ${JWT_ISSUER:-pdf-qa-assistant}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-pdf-qa-api}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-60}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+      LOCAL_EMBEDDING_MODEL: ${LOCAL_EMBEDDING_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      LOCAL_EMBEDDING_REVISION: ${LOCAL_EMBEDDING_REVISION:-e8f8c211226b894fcb81acc59f3b34ba3efd5f42}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANSWER_PROVIDER: ${ANSWER_PROVIDER:-extractive}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-2.5-flash}
+      PROVIDER_TIMEOUT_SECONDS: ${PROVIDER_TIMEOUT_SECONDS:-60}
+      CHUNK_SIZE: ${CHUNK_SIZE:-400}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-80}
+      TOP_K: ${TOP_K:-5}
+      MIN_SIMILARITY: ${MIN_SIMILARITY:-0.42}
+      MIN_SENTENCE_SIMILARITY: ${MIN_SENTENCE_SIMILARITY:-0.47}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      MAX_PAGES: ${MAX_PAGES:-300}
+      MAX_EXTRACTED_CHARS: ${MAX_EXTRACTED_CHARS:-500000}
+      MAX_CHUNKS: ${MAX_CHUNKS:-3000}
+      MAX_DOCUMENTS_PER_USER: ${MAX_DOCUMENTS_PER_USER:-100}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-32}
+      MAX_CONTEXT_CHARS: ${MAX_CONTEXT_CHARS:-12000}
+      MAX_CONCURRENT_INGESTIONS: ${MAX_CONCURRENT_INGESTIONS:-2}
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - api_state:/var/lib/pdfqa
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 150s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  chroma_data:
+  api_state:

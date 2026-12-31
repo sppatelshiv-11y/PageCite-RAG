@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PageCite — PDF Q&A</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2">
+  <script src="/static/app.js?v=2" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">P</span><div>PageCite <small>PDF Q&A Assistant</small></div></div>
+  <nav><a href="/docs" target="_blank" rel="noopener">API docs ↗</a><button id="logout" class="secondary" hidden>Log out</button></nav>
+</header>
+<main>
+  <section id="auth-view" class="auth-view">
+    <div class="intro"><p class="eyebrow">PAGE-CITED RAG</p><h1>Find answers.<br>Know the source.</h1><p>Upload a PDF and ask questions in English or Hindi. Every answer comes with a page reference and the evidence behind it.</p></div>
+    <div class="card auth-card">
+      <h2 id="auth-heading">Welcome back</h2>
+      <p id="auth-subheading">Sign in to your private document workspace.</p>
+      <form id="auth-form">
+        <label>Email address<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" required maxlength="72" autocomplete="current-password" placeholder="Your password"></label>
+        <button type="submit" id="auth-submit">Sign in</button>
+      </form>
+      <p id="auth-status" class="status" role="status"></p>
+      <button id="auth-toggle" class="link-button">Create an account</button>
+    </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="workspace-title"><div><h1>Document workspace</h1><p id="account"></p></div><span class="private-note">Private to your account</span></div>
+    <div class="layout">
+      <aside class="card sidebar">
+        <h2>Your PDFs</h2>
+        <form id="upload-form">
+          <label class="file-box" for="pdf-file"><span>Choose a PDF</span><small id="file-name">Select a text-based PDF</small><input type="file" id="pdf-file" accept="application/pdf,.pdf" required></label>
+          <button id="upload-button" type="submit">Upload &amp; index</button>
+        </form>
+        <p id="upload-status" class="status" role="status"></p>
+        <div class="section-head"><h3>Documents</h3><button class="link-button" id="refresh">Refresh</button></div>
+        <div id="documents" class="documents"></div>
+      </aside>
+      <section class="card question-panel">
+        <div class="section-head"><div><h2>Ask a question</h2><p>Get an overview or ask a specific question in Hindi or English.</p></div></div>
+        <form id="ask-form">
+          <div class="form-row">
+            <label>Search in<select id="doc-select"><option value="">All ready PDFs</option></select></label>
+            <label class="top-k">Top K<input id="top-k" type="number" value="5" min="1" max="20" required></label>
+          </div>
+          <label>Question<textarea id="question" rows="4" maxlength="2000" required placeholder="What is this PDF about? / इस दस्तावेज़ में क्या है?"></textarea></label>
+          <div class="ask-actions">
+            <button id="ask-button" type="submit">Find answer</button>
+            <button id="overview-button" class="secondary" type="button">Document overview</button>
+          </div>
+        </form>
+        <p id="ask-status" class="status" role="status"></p>
+        <div id="answer-panel" hidden aria-live="polite">
+          <div class="section-head"><h3 id="answer-heading">Answer</h3><span id="evidence-badge" class="badge"></span></div>
+          <p id="answer-text" class="answer"></p>
+          <h3 id="citations-heading">Sources</h3><div id="citations"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer>PageCite · Semantic retrieval with page-level evidence</footer>
+</body>
+</html>

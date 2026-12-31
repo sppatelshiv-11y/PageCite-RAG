@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "Orchid Electronics — Customer Handbook\nThe customer support team is available Monday to Friday, from 9 AM to 6 PM. Contact support at support@example.com. For account changes, customers must verify their registered email address. This handbook explains returns, delivery, and product warranties.",
+    "Returns and refunds\nCustomers can request a refund within 30 days of delivery for unopened products. Refunds are processed to the original payment method within 7 business days after inspection. Used or damaged items are not eligible for a standard refund. A purchase receipt is required.",
+    "Shipping and delivery\nStandard domestic delivery takes 3 to 5 business days. Orders above INR 2000 qualify for free shipping. Customers can track their package using the tracking link sent by email. International orders are not currently supported.",
+    "Warranty and repairs\nElectronic devices include a 12-month limited warranty covering manufacturing defects. Accidental damage and water damage are excluded. To request warranty service, contact the repair team with the serial number and purchase receipt. Repairs normally take 10 business days."
+  ],
+  "questions": [
+    {"question": "How long do customers have to request a refund?", "expected_pages": [2]},
+    {"question": "रिफंड का अनुरोध कितने दिनों में किया जा सकता है?", "expected_pages": [2]},
+    {"question": "How long does a standard domestic delivery take?", "expected_pages": [3]},
+    {"question": "मुफ्त शिपिंग के लिए ऑर्डर की न्यूनतम राशि क्या है?", "expected_pages": [3]},
+    {"question": "What is the duration of the limited warranty?", "expected_pages": [4]},
+    {"question": "ग्राहक सहायता टीम किस समय उपलब्ध रहती है?", "expected_pages": [1]},
+    {"question": "What is the capital of Brazil?", "expected_pages": []},
+    {"question": "चंद्रमा पर पहला व्यक्ति कौन था?", "expected_pages": []},
+    {"question": "What is the chemical formula for photosynthesis?", "expected_pages": []},
+    {"question": "ताजमहल किसने बनवाया?", "expected_pages": []}
+  ]
+}

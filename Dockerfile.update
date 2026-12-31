@@ -1,0 +1,7 @@
+# Incremental source-only update. Uses the model weights, Python packages,
+# user, entrypoint and settings already in the original local image.
+FROM pdf-qa-assistant-api:latest
+WORKDIR /srv/pdfqa
+COPY --chown=pdfqa:pdfqa app/ /srv/pdfqa/app/
+COPY --chown=pdfqa:pdfqa tests/ /srv/pdfqa/tests/
+LABEL org.opencontainers.image.version="1.1.0"

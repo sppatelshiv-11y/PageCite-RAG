@@ -1,0 +1,10 @@
+.env
+.runtime/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite*
+model-cache/
