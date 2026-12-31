@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.security import DB, CurrentUser
 from app.db.models import Document, User
 from app.schemas import DocumentResponse
+from app.services.chunk_archive import archive_chunks
 from app.services.embeddings import EmbeddingService, get_embedder
 from app.services.pdf_processor import PDFProcessingError, extract_pages, make_chunks
 from app.services.vector_store import VectorStore, get_vector_store
@@ -64,6 +65,8 @@ def upload_document(
         count = db.scalar(select(func.count(Document.id)).where(Document.user_id == user.id))
         if count >= settings.max_documents_per_user:
             raise HTTPException(409, "Document quota reached; delete an old document")
+        if settings.demo_mode and db.scalar(select(func.count(Document.id))) >= settings.max_demo_documents:
+            raise HTTPException(429, "Public demo storage quota reached; try again later")
         document = Document(user_id=user.id, filename=filename, embedding_space=embedder.space)
         db.add(document)
         db.commit()
@@ -74,6 +77,8 @@ def upload_document(
                                  settings.chunk_size, settings.chunk_overlap, settings.max_chunks)
             vectors = embedder.embed([chunk.text for chunk in chunks])
             store.add(embedder.space, user.id, document.id, chunks, vectors)
+            if settings.persist_chunks:
+                archive_chunks(db, user.id, document.id, chunks, vectors)
             document.chunk_count = len(chunks)
             document.status = "ready"
             db.commit()

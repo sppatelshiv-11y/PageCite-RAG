@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: pagecite-rag
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.cloud
+    healthCheckPath: /health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: CHROMA_MODE
+        value: embedded
+      - key: CHROMA_PERSIST_DIR
+        value: /tmp/pagecite-chroma
+      - key: PERSIST_CHUNKS
+        value: "true"
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: ANSWER_PROVIDER
+        value: gemini
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_EMBEDDING_DIM
+        value: "768"
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-3.1-flash-lite
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: MAX_PAGES
+        value: "30"
+      - key: MAX_EXTRACTED_CHARS
+        value: "40000"
+      - key: MAX_CHUNKS
+        value: "150"
+      - key: MAX_DOCUMENTS_PER_USER
+        value: "5"
+      - key: MAX_DEMO_DOCUMENTS
+        value: "40"
+      - key: MAX_CONCURRENT_INGESTIONS
+        value: "1"
+      - key: EMBEDDING_BATCH_SIZE
+        value: "16"
+      - key: MAX_CONTEXT_CHARS
+        value: "6000"
+      - key: PROVIDER_TIMEOUT_SECONDS
+        value: "30"

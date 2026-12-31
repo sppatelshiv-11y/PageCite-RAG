@@ -9,6 +9,7 @@ from sqlalchemy import text
 
 from app.api import auth, chat, documents
 from app.core.config import get_settings
+from app.core.rate_limit import DemoRateLimitMiddleware
 from app.core.security import signing_key
 from app.db.database import SessionLocal
 from app.services.vector_store import VectorStoreUnavailable, get_vector_store
@@ -72,6 +73,7 @@ async def unavailable_vector_store(request, exc):
 
 
 app.add_middleware(RequestLimitMiddleware, max_bytes=(get_settings().max_upload_mb + 1) * 1024 * 1024)
+app.add_middleware(DemoRateLimitMiddleware, enabled=get_settings().demo_mode)
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(chat.router)
@@ -96,4 +98,12 @@ def health():
         get_vector_store().client.heartbeat()
     except Exception:
         raise HTTPException(503, "A backing datastore is unavailable") from None
+    return {"status": "ok"}
+
+
+@app.get("/health/live", tags=["Operations"])
+def liveness():
+    """Cheap platform probe. Startup verifies both stores before serving traffic.
+    Avoid keeping the managed database awake with synthetic health traffic.
+    """
     return {"status": "ok"}

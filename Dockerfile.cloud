@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+WORKDIR /srv/pdfqa
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 10001 pdfqa
+COPY requirements-cloud.txt .
+RUN python -m pip install --no-cache-dir -r requirements-cloud.txt
+COPY --chown=pdfqa:pdfqa app app
+COPY --chown=pdfqa:pdfqa alembic alembic
+COPY --chown=pdfqa:pdfqa alembic.ini .
+USER pdfqa
+EXPOSE 10000
+CMD ["sh", "-c", "python -m app.startup && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

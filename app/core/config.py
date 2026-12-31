@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
 
     database_url: str = "postgresql+psycopg://rag:rag_dev_password@localhost:5432/rag"
+    chroma_mode: Literal["http", "embedded"] = "http"
+    chroma_persist_dir: Path = Path(".runtime/chroma")
+    persist_chunks: bool = False
+    demo_mode: bool = False
+    max_demo_documents: int = Field(40, ge=1, le=1000)
     chroma_host: str = "localhost"
     chroma_port: int = Field(8000, ge=1, le=65535)
     chroma_ssl: bool = False
@@ -25,6 +30,7 @@ class Settings(BaseSettings):
     local_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     local_embedding_revision: str = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
     openai_embedding_model: str = "text-embedding-3-small"
+    gemini_embedding_dim: int | None = Field(None, ge=128, le=3072)
     gemini_embedding_model: str = "gemini-embedding-001"
     openai_api_key: SecretStr | None = None
     openai_base_url: str | None = None
@@ -59,6 +65,15 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_configuration(self):
+        # Neon and other managed PostgreSQL URLs commonly omit the driver.
+        if self.database_url.startswith("postgres://"):
+            self.database_url = self.database_url.replace("postgres://", "postgresql+psycopg://", 1)
+        elif self.database_url.startswith("postgresql://"):
+            self.database_url = self.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        if self.demo_mode and not self.jwt_secret:
+            raise ValueError("JWT_SECRET is required in demo mode")
+        if self.demo_mode and (not self.persist_chunks or self.chroma_mode != "embedded"):
+            raise ValueError("Demo mode requires embedded Chroma and durable chunk storage")
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE")
         if self.jwt_secret and len(self.jwt_secret.get_secret_value().encode()) < 32:

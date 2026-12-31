@@ -20,6 +20,8 @@ class EmbeddingService:
         revision = settings.local_embedding_revision if self.provider == "local" else ""
         endpoint = settings.openai_base_url or "" if self.provider == "openai" else ""
         fingerprint = f"{self.provider}:{self.model_name}:{revision}:{endpoint}:normalized-v1"
+        if self.provider == "gemini" and settings.gemini_embedding_dim is not None:
+            fingerprint += f":dim={settings.gemini_embedding_dim}"
         self.space = "pdf_" + hashlib.sha256(fingerprint.encode()).hexdigest()[:24]
         self._client = None
         self._lock = threading.RLock()
@@ -107,6 +109,7 @@ class EmbeddingService:
                     model=self.model_name, contents=batch,
                     config=types.EmbedContentConfig(
                         task_type="RETRIEVAL_QUERY" if query else "RETRIEVAL_DOCUMENT",
+                        output_dimensionality=self.settings.gemini_embedding_dim,
                     ),
                 )
                 result = [item.values for item in response.embeddings]

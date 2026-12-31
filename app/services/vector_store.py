@@ -163,10 +163,16 @@ class VectorStore:
 def get_vector_store() -> VectorStore:
     settings = get_settings()
     try:
-        client = chromadb.HttpClient(
-            host=settings.chroma_host, port=settings.chroma_port, ssl=settings.chroma_ssl,
-            settings=ChromaSettings(anonymized_telemetry=False),
-        )
+        if settings.chroma_mode == "embedded":
+            client = chromadb.PersistentClient(
+                path=str(settings.chroma_persist_dir),
+                settings=ChromaSettings(anonymized_telemetry=False),
+            )
+        else:
+            client = chromadb.HttpClient(
+                host=settings.chroma_host, port=settings.chroma_port, ssl=settings.chroma_ssl,
+                settings=ChromaSettings(anonymized_telemetry=False),
+            )
     except Exception as exc:
         raise VectorStoreUnavailable("Vector store unavailable") from exc
     return VectorStore(client)

@@ -8,3 +8,12 @@ __pycache__/
 htmlcov/
 *.sqlite*
 model-cache/
+
+.env.*
+!.env.example
+*.zip
+*.pem
+*.key
+
+*.pdf
+!eval/sample.pdf

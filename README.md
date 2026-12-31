@@ -280,3 +280,7 @@ docker compose up -d
 - Text extraction supports selectable text; image-only/scanned PDFs need OCR before ingestion. Multi-column PDF reading order and mixed-script/ligature text may be imperfect.
 - This is a production-oriented **single-instance reference implementation**, not a fully hardened public SaaS. Before public exposure configure TLS/reverse proxy, strong PostgreSQL credentials and managed secrets, rate limits (especially login/registration), malware screening/sandboxing for untrusted PDF parsing, retention/backups, metrics, request timeouts and durable background ingestion workers. Migrations and recovery must be coordinated separately before deploying multiple replicas. Cloud LLM/embedding providers see the text you choose to transmit.
 - Model licenses: verify the pinned Hugging Face model cards and dependency licenses for your deployment and any redistribution. Weights are downloaded during build, not redistributed in the source archive.
+
+## Free public demo deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the lightweight Render + Neon + Gemini configuration. The offline Docker Compose setup above remains unchanged.

@@ -209,6 +209,10 @@ class RagEngine:
                 return generated.model_copy(update={"answer_mode": "overview",
                                                     "answer": notice + "\n\n" + generated.answer})
 
+            # Cloud mode deliberately never loads the large offline translator.
+            if self.settings.demo_mode:
+                return no_answer(language).model_copy(update={"answer_mode": "overview"})
+
         # Free offline mode: display exact extracts, rather than inventing a summary.
         # Prefer complete sentences; for an unpunctuated chunk, use its text with
         # a clear excerpt label. Keep original snippets even when translating.
